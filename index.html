@@ -1,0 +1,176 @@
+<script type="text/javascript">
+    var gk_isXlsx = false;
+    var gk_xlsxFileLookup = {};
+    var gk_fileData = {};
+    function filledCell(cell) {
+        return cell !== '' && cell != null;
+    }
+    function loadFileData(filename) {
+    if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+        try {
+            var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+            var firstSheetName = workbook.SheetNames[0];
+            var worksheet = workbook.Sheets[firstSheetName];
+
+            // Convert sheet to JSON to filter blank rows
+            var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+            // Filter out blank rows (rows where all cells are empty, null, or undefined)
+            var filteredData = jsonData.filter(row => row.some(filledCell));
+
+            // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+            var headerRowIndex = filteredData.findIndex((row, index) =>
+                row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+            );
+            // Fallback
+            if (headerRowIndex === -1 || headerRowIndex > 25) {
+                headerRowIndex = 0;
+            }
+
+            // Convert filtered JSON back to CSV
+            var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+            csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+            return csv;
+        } catch (e) {
+            console.error(e);
+            return "";
+        }
+    }
+    return gk_fileData[filename] || "";
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      const btn = document.getElementById('menu-button');
+      const menu = document.getElementById('menu');
+
+      btn.addEventListener('click', () => {
+        menu.classList.toggle('hidden');
+      });
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edureach - Home</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #a3d1ff; }
+    </style>
+</head>
+<body>
+    <!-- Navigation for index.html, about.html, and features.html -->
+    <nav x-data="{ open: false }" class="bg-white shadow">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <a style="display: flex; flex-direction: row; align-items: center;" href="index.html" class="text-xl font-bold text-gray-800">
+                <img style="width: 50px; height: 50px;" src="image/icon.jpg" alt="Edureach App" class="w-full rounded-full shadow-lg">Edureach
+            </a>
+
+            <!-- Hamburger Button -->
+            <button @click="open = !open" class="md:hidden focus:outline-none">
+            <!-- Menu Icon -->
+            <svg x-show="!open" xmlns="http://www.w3.org/2000/svg"
+                class="w-6 h-6" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+
+            <!-- Close Icon -->
+            <svg x-show="open" xmlns="http://www.w3.org/2000/svg"
+                class="w-6 h-6" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            </button>
+
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex space-x-4">
+                <a href="index.html" class="px-4 text-gray-600 hover:text-gray-800">Home</a>
+                <a href="about.html" class="px-4 text-gray-600 hover:text-gray-800">About</a>
+                <a href="features.html" class="px-4 text-gray-600 hover:text-gray-800">Features</a>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div x-show="open" x-transition class="md:hidden px-4 pb-4">
+            <a href="index.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100">Home</a>
+            <a href="about.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100">About</a>
+            <a href="features.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100">Features</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="bg-[#E6F0FA] py-20">
+        <div class="container mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 items-center px-4">
+            <div class="text-center md:text-left">
+                <h1 class="text-5xl font-bold text-gray-800">Edureach</h1>
+                <p class="text-xl mt-4 text-gray-600">Make learning school subject fun!</p>
+                <a href="https://www.apple.com/app-store/" class="mt-8 inline-block px-6 py-3 bg-blue-500 text-white rounded-lg shadow-lg hover:bg-blue-600 transition duration-300">Download Now</a>
+            </div>
+            <div>
+                <img src="image/home-image.jpg" alt="Edureach App" class="w-full rounded-lg shadow-lg">
+            </div>
+        </div>
+    </section>
+
+    <!-- Screenshots Section -->
+    <section class="py-10">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-8 text-gray-800">See Edureach in Action</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <img src="image/placement-test.jpg" alt="Screenshot 1" class="w-full rounded-lg shadow">
+                <img src="image/progres-tracking.jpg" alt="Screenshot 2" class="w-full rounded-lg shadow">
+                <img src="image/quiz.jpg" alt="Screenshot 3" class="w-full rounded-lg shadow">
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="bg-gray-100 py-10">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-8 text-gray-800">Why Choose Edureach?</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow text-center">
+                    <svg class="w-12 h-12 mx-auto mb-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6l2 2 4-4" />
+                    </svg>
+
+                    <h3 class="text-xl font-semibold">Choose your subject</h3>
+                    <p class="mt-2 text-gray-600">Engage with interactive content that suits you.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow text-center">
+                    <svg class="w-12 h-12 mx-auto mb-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <h3 class="text-xl font-semibold">Learn at Your Own Pace</h3>
+                    <p class="mt-2 text-gray-600">Learn the subject, take quiz at your convenience time.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow text-center">
+                    <svg class="w-12 h-12 mx-auto mb-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="12" cy="12" r="9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M8 14s1.5 2 4 2 4-2 4-2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M9 10h.01M15 10h.01" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <h3 class="text-xl font-semibold">Fun & interactive!</h3>
+                    <p class="mt-2 text-gray-600">Edureach present the content short. Learn school's subject for fun.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-4">
+        <div class="container mx-auto text-center px-4">
+            <p>&copy; 2025 Edureach<br>All rights reserved</p>
+        </div>
+    </footer>
+</body>
+</html>
